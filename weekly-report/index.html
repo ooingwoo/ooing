@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F8F8F8" />
+<meta name="description" content="미니멀 주간 습관 트래커 — Weekly Report" />
+<title>Weekly Report</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F8F8F8'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23D09AE6'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#F8F8F8;
+    --ink:#1C1C1C;
+    --muted:#9A9A9A;
+    --line:#E0E0E0;
+    --line2:#ECECEC;
+    --empty:#DEDEDE;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    padding:clamp(26px,7vw,44px) clamp(18px,5.4vw,28px) calc(44px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+  :focus-visible{outline:2px solid #B5B5B5;outline-offset:3px;border-radius:2px}
+  .wrap{width:100%;max-width:540px;margin:0 auto}
+
+  h1{
+    margin:0;
+    font-size:clamp(29px,8.4vw,40px);
+    font-weight:800;
+    letter-spacing:-0.035em;
+    line-height:1.06;
+    user-select:none;
+  }
+  .datebar{display:flex;align-items:center;gap:10px;margin-top:9px}
+  .range{
+    font-size:clamp(14px,4.1vw,17px);
+    font-weight:500;
+    color:var(--muted);
+    letter-spacing:-0.012em;
+    min-width:0;
+    word-break:keep-all;
+    user-select:none;
+  }
+  .navs{margin-left:auto;display:flex;align-items:center;gap:1px;flex:none}
+  .thisweek{
+    font-size:12px;
+    color:#B2B2B2;
+    padding:4px 6px 4px 2px;
+    margin-right:3px;
+    letter-spacing:-0.01em;
+  }
+  .thisweek:hover,.thisweek:active{color:var(--ink)}
+  .nav{
+    width:30px;height:30px;display:grid;place-items:center;
+    color:#B8B8B8;border-radius:50%;
+    transition:color .15s ease,background .15s ease;
+  }
+  .nav:hover{color:var(--ink)}
+  .nav:active{background:#EFEFEF;color:var(--ink)}
+  .nav svg{display:block}
+
+  .palette{
+    display:flex;align-items:center;
+    gap:clamp(0px,1.1vw,6px);
+    margin-top:clamp(18px,5vw,26px);
+    margin-left:clamp(-8px,-2vw,-6px);
+  }
+  .swatch{width:clamp(32px,9vw,36px);height:clamp(32px,9vw,36px);display:grid;place-items:center;border-radius:50%}
+  .swatch i{
+    display:block;
+    width:clamp(18px,5.1vw,22px);height:clamp(18px,5.1vw,22px);
+    border-radius:50%;
+    background:currentColor;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+    transition:box-shadow .16s ease,transform .12s ease;
+  }
+  .swatch[aria-pressed="true"] i{
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 0 0 2px var(--bg),0 0 0 3px #A9A9A9;
+  }
+  .swatch:active i{transform:scale(.9)}
+
+  .grid{
+    width:100%;
+    margin-top:clamp(22px,6vw,32px);
+    border-collapse:collapse;
+    table-layout:fixed;
+    border-top:1px solid var(--line);
+  }
+  .grid col.c-name{width:36%}
+  .grid col.c-day{width:9.1428%}
+  .grid th,.grid td{padding:0;border:0;font-weight:inherit;text-align:left;vertical-align:middle}
+  .grid thead th{border-bottom:1px solid var(--line)}
+  .grid thead th.dh{
+    border-left:1px solid var(--line2);
+    text-align:center;
+    font-size:clamp(11px,3.1vw,13px);
+    font-weight:600;
+    color:#8F8F8F;
+    height:clamp(34px,9vw,40px);
+    user-select:none;
+  }
+  .grid thead th.dh.today{color:var(--ink)}
+  .grid thead th.dh:last-child{border-right:1px solid var(--line2)}
+  .grid tbody td{border-bottom:1px solid var(--line)}
+  .grid tbody td.day{border-left:1px solid var(--line2)}
+  .grid tbody td.day:last-child{border-right:1px solid var(--line2)}
+
+  .item{padding:0 6px 0 0}
+  .itemcell{display:flex;align-items:center;gap:3px;padding:7px 0}
+  .item-name{
+    font-size:clamp(12.5px,3.55vw,15px);
+    line-height:1.3;
+    letter-spacing:-0.012em;
+    overflow-wrap:anywhere;
+    user-select:none;
+  }
+  .item-input{
+    flex:1 1 auto;min-width:0;width:100%;
+    font:inherit;
+    font-size:clamp(12.5px,3.55vw,15px);
+    letter-spacing:-0.012em;
+    color:var(--ink);
+    background:transparent;
+    border:0;border-bottom:1px solid #C8C8C8;border-radius:0;
+    padding:3px 0;
+    outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  .item-input:focus{border-bottom-color:var(--ink)}
+  .del{
+    flex:none;width:20px;height:24px;display:grid;place-items:center;
+    color:#C6C6C6;font-size:16px;line-height:1;
+    transition:color .15s ease;
+  }
+  .del:hover,.del:active{color:var(--ink)}
+
+  .dot{
+    display:flex;align-items:center;justify-content:center;
+    width:100%;height:clamp(44px,12vw,52px);
+  }
+  .dotc{
+    display:block;
+    width:clamp(15px,4.4vw,20px);height:clamp(15px,4.4vw,20px);
+    border-radius:50%;
+    background:var(--empty);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.055);
+    transition:background .16s ease,transform .12s ease,box-shadow .16s ease;
+  }
+  .dotc.on{box-shadow:inset 0 0 0 1px rgba(0,0,0,.13)}
+  .dot:active .dotc{transform:scale(.86)}
+
+  .actions{
+    display:flex;align-items:center;flex-wrap:wrap;
+    gap:clamp(14px,4vw,20px);
+    margin-top:clamp(24px,6.5vw,34px);
+  }
+  .actions button{
+    font-size:clamp(12px,3.3vw,13px);
+    color:#8E8E8E;
+    padding:6px 0;
+    letter-spacing:-0.01em;
+    transition:color .15s ease;
+  }
+  .actions button:hover,.actions button:active{color:var(--ink)}
+  #edit[aria-pressed="true"]{color:var(--ink)}
+  #save{margin-left:auto}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
+    transform:translate(-50%,8px);
+    background:rgba(28,28,28,.92);color:#fff;
+    font-size:12.5px;letter-spacing:-0.01em;
+    padding:9px 15px;border-radius:20px;
+    max-width:80vw;text-align:center;
+    opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;
+    z-index:20;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Weekly Report</h1>
+
+  <div class="datebar">
+    <span class="range" id="range"></span>
+    <div class="navs">
+      <button type="button" class="thisweek" id="thisWeek" hidden>이번 주</button>
+      <button type="button" class="nav" id="prev" aria-label="이전 주">
+        <svg width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden="true"><path d="M6.4 1.2 1.6 6.5l4.8 5.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="nav" id="next" aria-label="다음 주">
+        <svg width="8" height="13" viewBox="0 0 8 13" fill="none" aria-hidden="true"><path d="M1.6 1.2 6.4 6.5l-4.8 5.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="palette" id="palette" role="group" aria-label="색상 선택"></div>
+
+  <table class="grid">
+    <colgroup>
+      <col class="c-name" />
+      <col class="c-day" /><col class="c-day" /><col class="c-day" /><col class="c-day" />
+      <col class="c-day" /><col class="c-day" /><col class="c-day" />
+    </colgroup>
+    <thead>
+      <tr id="dayRow"></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="actions">
+    <button type="button" id="add">+ 항목 추가</button>
+    <button type="button" id="edit" aria-pressed="false">편집</button>
+    <button type="button" id="save">이미지로 저장</button>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'weekly-report-v1';
+  var COLORS = ['#1C1C1C', '#6B6B6B', '#D09AE6', '#59B8A3', '#EE6E6E', '#66CBE0'];
+  var COLOR_NAMES = ['블랙', '쿨그레이', '라일락 퍼플', '민트 그린', '코랄 핑크', '스카이 블루'];
+  var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  var DEFAULT_ITEMS = [
+    { id: 'sunscreen', name: '선크림 바르기' },
+    { id: 'water', name: '물 1000 ml' },
+    { id: 'diet', name: '식단 기록' },
+    { id: 'delivery', name: '배달 안 시키기' },
+    { id: 'walk', name: '걷기 · 스트레칭' },
+    { id: 'weight', name: '체중 체크' },
+    { id: 'ooing', name: 'OOING · 작업 1개' },
+    { id: 'sleep', name: '일찍 자기' }
+  ];
+
+  /* ---------- date helpers ---------- */
+
+  function startOfWeek(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - x.getDay());
+    return x;
+  }
+  function ymd(d) {
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+  function addDays(d, n) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  }
+
+  /* ---------- state ---------- */
+
+  function defaults() {
+    return {
+      items: DEFAULT_ITEMS.map(function (i) { return { id: i.id, name: i.name }; }),
+      marks: {},
+      color: COLORS[0]
+    };
+  }
+
+  function load() {
+    var d = null;
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) d = JSON.parse(raw);
+    } catch (e) { d = null; }
+    if (!d || typeof d !== 'object') return defaults();
+
+    var items = Array.isArray(d.items)
+      ? d.items.filter(function (i) { return i && typeof i.id === 'string'; })
+          .map(function (i) { return { id: i.id, name: String(i.name == null ? '' : i.name).slice(0, 40) }; })
+      : defaults().items;
+
+    return {
+      items: items,
+      marks: (d.marks && typeof d.marks === 'object') ? d.marks : {},
+      color: COLORS.indexOf(d.color) >= 0 ? d.color : COLORS[0]
+    };
+  }
+
+  var state = load();
+  var weekStart = startOfWeek(new Date());
+  var editing = false;
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ---------- dom ---------- */
+
+  var rangeEl = document.getElementById('range');
+  var dayRow = document.getElementById('dayRow');
+  var rowsEl = document.getElementById('rows');
+  var paletteEl = document.getElementById('palette');
+  var thisWeekBtn = document.getElementById('thisWeek');
+  var editBtn = document.getElementById('edit');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+
+  /* ---------- render ---------- */
+
+  function formatRange() {
+    var s = weekStart;
+    var e = addDays(s, 6);
+    var head = s.getFullYear() + '년 ' + (s.getMonth() + 1) + '월 ' + s.getDate() + '일';
+    var tail = (e.getFullYear() === s.getFullYear())
+      ? (e.getMonth() + 1) + '월 ' + e.getDate() + '일'
+      : e.getFullYear() + '년 ' + (e.getMonth() + 1) + '월 ' + e.getDate() + '일';
+    return head + ' - ' + tail;
+  }
+
+  function render() {
+    rangeEl.textContent = formatRange();
+    thisWeekBtn.hidden = ymd(weekStart) === ymd(startOfWeek(new Date()));
+    if (thisWeekBtn.hidden) thisWeekBtn.setAttribute('hidden', '');
+
+    /* header */
+    dayRow.textContent = '';
+    var th0 = document.createElement('th');
+    th0.className = 'items-h';
+    th0.setAttribute('aria-label', '항목');
+    dayRow.appendChild(th0);
+
+    var today = ymd(new Date());
+    for (var i = 0; i < 7; i++) {
+      var th = document.createElement('th');
+      th.className = 'dh';
+      th.scope = 'col';
+      th.textContent = DAYS[i];
+      if (ymd(addDays(weekStart, i)) === today) th.classList.add('today');
+      dayRow.appendChild(th);
+    }
+
+    /* rows */
+    rowsEl.textContent = '';
+    var key = ymd(weekStart);
+    var weekMarks = state.marks[key] || {};
+
+    state.items.forEach(function (item) {
+      var tr = document.createElement('tr');
+
+      var tdName = document.createElement('td');
+      tdName.className = 'item';
+      var cell = document.createElement('div');
+      cell.className = 'itemcell';
+
+      if (editing) {
+        var input = document.createElement('input');
+        input.className = 'item-input';
+        input.type = 'text';
+        input.value = item.name;
+        input.maxLength = 40;
+        input.setAttribute('aria-label', '항목 이름');
+        input.addEventListener('input', function () {
+          item.name = input.value;
+          save();
+        });
+        var commit = function () {
+          var v = input.value.trim();
+          if (v) { item.name = v; } // empty input keeps the previous name
+          input.value = item.name;
+          save();
+        };
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
+        });
+        cell.appendChild(input);
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'del';
+        del.textContent = '×';
+        del.setAttribute('aria-label', item.name + ' 삭제');
+        del.addEventListener('click', function () { removeItem(item.id); });
+        cell.appendChild(del);
+      } else {
+        var label = document.createElement('span');
+        label.className = 'item-name';
+        label.textContent = item.name;
+        cell.appendChild(label);
+      }
+
+      tdName.appendChild(cell);
+      tr.appendChild(tdName);
+
+      var rowMarks = weekMarks[item.id] || {};
+      for (var d = 0; d < 7; d++) {
+        var td = document.createElement('td');
+        td.className = 'day';
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dot';
+        btn.setAttribute('aria-label', item.name + ' ' + DAYS[d] + '요일');
+
+        var dot = document.createElement('span');
+        dot.className = 'dotc';
+        var color = rowMarks[d];
+        if (color) {
+          dot.style.background = color;
+          dot.classList.add('on');
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          btn.setAttribute('aria-pressed', 'false');
+        }
+        btn.appendChild(dot);
+        (function (itemId, dayIndex, dotEl, btnEl) {
+          btnEl.addEventListener('click', function () { toggle(itemId, dayIndex, dotEl, btnEl); });
+        })(item.id, d, dot, btn);
+
+        td.appendChild(btn);
+        tr.appendChild(td);
+      }
+
+      rowsEl.appendChild(tr);
+    });
+  }
+
+  /* ---------- actions ---------- */
+
+  function toggle(itemId, day, dotEl, btnEl) {
+    var key = ymd(weekStart);
+    var weekMarks = state.marks[key] || (state.marks[key] = {});
+    var row = weekMarks[itemId] || (weekMarks[itemId] = {});
+
+    if (row[day] === state.color) {
+      delete row[day];
+    } else {
+      row[day] = state.color;
+    }
+
+    var next = row[day];
+    dotEl.style.background = next || '';
+    dotEl.classList.toggle('on', !!next);
+    btnEl.setAttribute('aria-pressed', next ? 'true' : 'false');
+
+    if (!Object.keys(row).length) delete weekMarks[itemId];
+    if (!Object.keys(weekMarks).length) delete state.marks[key];
+
+    save();
+  }
+
+  function removeItem(id) {
+    state.items = state.items.filter(function (i) { return i.id !== id; });
+    Object.keys(state.marks).forEach(function (wk) {
+      if (state.marks[wk] && state.marks[wk][id]) delete state.marks[wk][id];
+      if (state.marks[wk] && !Object.keys(state.marks[wk]).length) delete state.marks[wk];
+    });
+    save();
+    render();
+  }
+
+  function addItem() {
+    var id = 'it' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    state.items.push({ id: id, name: '새 항목' });
+    editing = true;
+    syncEditBtn();
+    save();
+    render();
+    var inputs = rowsEl.querySelectorAll('.item-input');
+    var last = inputs[inputs.length - 1];
+    if (last) {
+      if (last.scrollIntoView) last.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      last.focus();
+      last.select();
+    }
+  }
+
+  function syncEditBtn() {
+    editBtn.textContent = editing ? '완료' : '편집';
+    editBtn.setAttribute('aria-pressed', editing ? 'true' : 'false');
+  }
+
+  function syncPalette() {
+    Array.prototype.forEach.call(paletteEl.children, function (b) {
+      b.setAttribute('aria-pressed', b.dataset.color === state.color ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- palette ---------- */
+
+  COLORS.forEach(function (c, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch';
+    b.dataset.color = c;
+    b.style.color = c;
+    b.setAttribute('aria-label', COLOR_NAMES[i]);
+    b.setAttribute('aria-pressed', 'false');
+    var inner = document.createElement('i');
+    b.appendChild(inner);
+    b.addEventListener('click', function () {
+      state.color = c;
+      syncPalette();
+      save();
+    });
+    paletteEl.appendChild(b);
+  });
+  syncPalette();
+
+  /* ---------- week navigation ---------- */
+
+  document.getElementById('prev').addEventListener('click', function () {
+    weekStart = addDays(weekStart, -7);
+    render();
+  });
+  document.getElementById('next').addEventListener('click', function () {
+    weekStart = addDays(weekStart, 7);
+    render();
+  });
+  thisWeekBtn.addEventListener('click', function () {
+    weekStart = startOfWeek(new Date());
+    render();
+  });
+
+  /* ---------- edit mode ---------- */
+
+  editBtn.addEventListener('click', function () {
+    editing = !editing;
+    syncEditBtn();
+    render();
+  });
+  document.getElementById('add').addEventListener('click', function () {
+    addItem();
+    toast('항목을 추가했어요. 이름을 고쳐 주세요');
+  });
+
+  /* ---------- canvas export ---------- */
+
+  function exportImage() {
+    var key = ymd(weekStart);
+    var weekMarks = state.marks[key] || {};
+    var W = 540;
+    var pad = 40;
+    var headH = 44;
+    var rowH = 52;
+    var nameW = Math.round((W - pad * 2) * 0.36);
+    var dayW = (W - pad * 2 - nameW) / 7;
+    var top = 152;
+    var bottom = top + headH + rowH * state.items.length;
+    var H = bottom + 36;
+    var scale = 2;
+
+    var cv = document.createElement('canvas');
+    cv.width = W * scale;
+    cv.height = H * scale;
+    var ctx = cv.getContext('2d');
+    ctx.scale(scale, scale);
+
+    var FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, Arial, sans-serif';
+
+    ctx.fillStyle = '#F8F8F8';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#1C1C1C';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '800 38px ' + FONT;
+    ctx.fillText('Weekly Report', pad, 74);
+
+    ctx.fillStyle = '#9A9A9A';
+    ctx.font = '500 17px ' + FONT;
+    ctx.fillText(formatRange(), pad, 108, W - pad * 2);
+
+    var x0 = pad, x1 = W - pad;
+
+    function hline(y) {
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x1, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#E0E0E0';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([]);
+
+    /* horizontal lines: table top, under header, under each row */
+    hline(top);
+    hline(top + headH);
+    for (var r = 1; r <= state.items.length; r++) hline(top + headH + rowH * r);
+
+    /* vertical lines (day columns closed on both sides) */
+    ctx.strokeStyle = '#E8E8E8';
+    for (var j = 0; j <= 7; j++) {
+      var x = x0 + nameW + dayW * j;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, bottom);
+      ctx.stroke();
+    }
+
+    /* day headers */
+    ctx.fillStyle = '#8F8F8F';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 13px ' + FONT;
+    for (var d = 0; d < 7; d++) {
+      ctx.fillText(DAYS[d], x0 + nameW + dayW * d + dayW / 2, top + headH / 2 + 1);
+    }
+
+    /* rows */
+    ctx.textAlign = 'left';
+    ctx.font = '400 15px ' + FONT;
+    for (var i = 0; i < state.items.length; i++) {
+      var cy = top + headH + rowH * i + rowH / 2;
+      ctx.fillStyle = '#1C1C1C';
+      ctx.fillText(state.items[i].name, x0, cy + 1, nameW - 12);
+
+      var rowMarks = weekMarks[state.items[i].id] || {};
+      for (var dd = 0; dd < 7; dd++) {
+        var cx = x0 + nameW + dayW * dd + dayW / 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = rowMarks[dd] || '#DEDEDE';
+        ctx.fill();
+      }
+    }
+
+    cv.toBlob(function (blob) {
+      if (!blob) { toast('이미지를 만들지 못했어요'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'weekly-report-' + key + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast('이미지로 저장했어요');
+    }, 'image/png');
+  }
+
+  document.getElementById('save').addEventListener('click', exportImage);
+
+  /* ---------- start ---------- */
+
+  syncEditBtn();
+  render();
+})();
+</script>
+</body>
+</html>
