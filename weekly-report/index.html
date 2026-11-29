@@ -13,7 +13,7 @@
     --ink:#1C1C1C;
     --muted:#9A9A9A;
     --line:#E0E0E0;
-    --line2:#ECECEC;
+    --line2:#E8E8E8;
     --empty:#DEDEDE;
   }
   *,*::before,*::after{box-sizing:border-box}
@@ -377,8 +377,17 @@
         input.value = item.name;
         input.maxLength = 40;
         input.setAttribute('aria-label', '항목 이름');
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'del';
+        del.textContent = '×';
+        del.setAttribute('aria-label', item.name + ' 삭제');
+        del.addEventListener('click', function () { removeItem(item.id); });
+
         input.addEventListener('input', function () {
           item.name = input.value;
+          del.setAttribute('aria-label', (input.value.trim() || item.name) + ' 삭제');
           save();
         });
         var commit = function () {
@@ -391,14 +400,8 @@
         input.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
         });
-        cell.appendChild(input);
 
-        var del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'del';
-        del.textContent = '×';
-        del.setAttribute('aria-label', item.name + ' 삭제');
-        del.addEventListener('click', function () { removeItem(item.id); });
+        cell.appendChild(input);
         cell.appendChild(del);
       } else {
         var label = document.createElement('span');
